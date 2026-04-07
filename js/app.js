@@ -55,7 +55,7 @@ const ServicoAPI = {
 
   async atualizarFilme(id, dados) {
     const resposta = await fetch(`${URL_BASE}/filme/${id}`, {
-      method: "PUT",
+      method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(dados),
     });

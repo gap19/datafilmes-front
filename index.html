@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DataFilmes — Catálogo Pessoal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="pelicula"></div>
+
+  <!-- ===== Cabeçalho com navegação por abas ===== -->
+  <header class="cabecalho">
+    <h1 class="cabecalho__logo">DataFilmes</h1>
+    <nav class="cabecalho__nav">
+      <!-- data-secao é lido pelo JS para controlar qual seção exibir -->
+      <button class="nav__botao nav__botao--ativo" data-secao="catalogo">Catálogo</button>
+      <button class="nav__botao" data-secao="adicionar">Adicionar</button>
+      <button class="nav__botao" data-secao="estatisticas">Estatísticas</button>
+    </nav>
+  </header>
+
+  <main class="conteudo">
+
+    <!-- ===== Seção: Catálogo ===== -->
+    <section id="secao-catalogo" class="secao secao--ativa">
+      <!-- Barra de filtros: busca textual + selects de status e gênero -->
+      <div class="filtros">
+        <div class="filtros__campo-wrapper">
+          <input
+            type="text"
+            id="filtro-busca"
+            class="filtros__campo"
+            placeholder="Buscar por título..."
+          >
+        </div>
+        <select id="filtro-status" class="filtros__select">
+          <option value="">Todos os status</option>
+          <option value="quero_ver">Quero ver</option>
+          <option value="assistindo">Assistindo</option>
+          <option value="assistido">Assistido</option>
+        </select>
+        <!-- Options de gênero são preenchidas dinamicamente via JS -->
+        <select id="filtro-genero" class="filtros__select">
+          <option value="">Todos os gêneros</option>
+        </select>
+      </div>
+
+      <!-- Grid de cards populado dinamicamente -->
+      <div id="grid-filmes" class="grid-filmes"></div>
+
+      <!-- Exibido quando não há filmes (controlado via JS) -->
+      <div id="mensagem-vazia" class="mensagem-vazia" style="display: none;">
+        <p>Sua estante está vazia — adicione seu primeiro filme!</p>
+      </div>
+    </section>
+
+    <!-- ===== Seção: Adicionar / Editar filme ===== -->
+    <section id="secao-adicionar" class="secao">
+      <!-- Título alterna entre "Adicionar" e "Editar" via JS -->
+      <h2 class="secao__titulo" id="titulo-formulario">Adicionar Filme</h2>
+
+      <form id="formulario-filme" class="formulario">
+        <!-- Armazena o ID do filme em modo de edição; vazio = criação -->
+        <input type="hidden" id="campo-id">
+
+        <div class="formulario__grupo">
+          <label for="campo-titulo">Título *</label>
+          <input type="text" id="campo-titulo" required placeholder="Ex.: Interestelar">
+        </div>
+
+        <div class="formulario__linha">
+          <div class="formulario__grupo">
+            <label for="campo-ano">Ano</label>
+            <input type="number" id="campo-ano" min="1888" max="2099" placeholder="Ex.: 2014">
+          </div>
+
+          <div class="formulario__grupo">
+            <label for="campo-genero">Gênero</label>
+            <select id="campo-genero">
+              <option value="">Selecione...</option>
+            </select>
+            <!-- Abre o modal para cadastrar um gênero sem sair do formulário -->
+            <button type="button" id="botao-novo-genero" class="botao-link">+ Novo gênero</button>
+          </div>
+        </div>
+
+        <div class="formulario__grupo">
+          <label>Nota</label>
+          <!-- Componente visual de estrelas; o valor real fica no input hidden -->
+          <div id="seletor-estrelas" class="estrelas"></div>
+          <input type="hidden" id="campo-nota" value="">
+        </div>
+
+        <div class="formulario__grupo">
+          <label for="campo-status">Status</label>
+          <select id="campo-status">
+            <option value="">Selecione...</option>
+            <option value="quero_ver">Quero ver</option>
+            <option value="assistindo">Assistindo</option>
+            <option value="assistido">Assistido</option>
+          </select>
+        </div>
+
+        <div class="formulario__grupo">
+          <label for="campo-comentario">Comentário</label>
+          <textarea id="campo-comentario" rows="3" placeholder="Suas impressões sobre o filme..."></textarea>
+        </div>
+
+        <div class="formulario__acoes">
+          <button type="submit" class="botao botao--primario" id="botao-salvar">Salvar</button>
+          <!-- Botão cancelar só aparece em modo de edição -->
+          <button type="button" class="botao botao--secundario" id="botao-cancelar" style="display: none;">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Seção: Estatísticas ===== -->
+    <section id="secao-estatisticas" class="secao">
+      <h2 class="secao__titulo">Estatísticas</h2>
+
+      <!-- Cards resumo: total, média e gênero favorito -->
+      <div class="painel-stats">
+        <div class="stat-card">
+          <span class="stat-card__valor" id="stat-total">0</span>
+          <span class="stat-card__rotulo">Filmes cadastrados</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__valor" id="stat-media">0</span>
+          <span class="stat-card__rotulo">Média das notas</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__valor" id="stat-genero-top">—</span>
+          <span class="stat-card__rotulo">Gênero favorito</span>
+        </div>
+      </div>
+
+      <!-- Barras horizontais de distribuição por status (largura via JS) -->
+      <div class="distribuicao-status">
+        <h3>Distribuição por status</h3>
+        <div class="barras-status">
+          <div class="barra-status">
+            <span class="barra-status__rotulo">Assistido</span>
+            <div class="barra-status__trilha">
+              <div class="barra-status__preenchimento barra--assistido" id="barra-assistido" style="width: 0%"></div>
+            </div>
+            <span class="barra-status__valor" id="stat-assistido">0</span>
+          </div>
+          <div class="barra-status">
+            <span class="barra-status__rotulo">Assistindo</span>
+            <div class="barra-status__trilha">
+              <div class="barra-status__preenchimento barra--assistindo" id="barra-assistindo" style="width: 0%"></div>
+            </div>
+            <span class="barra-status__valor" id="stat-assistindo">0</span>
+          </div>
+          <div class="barra-status">
+            <span class="barra-status__rotulo">Quero ver</span>
+            <div class="barra-status__trilha">
+              <div class="barra-status__preenchimento barra--quero-ver" id="barra-quero-ver" style="width: 0%"></div>
+            </div>
+            <span class="barra-status__valor" id="stat-quero-ver">0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <span class="rodape__fita"></span>
+    <p>Catálogo pessoal de cinema.</p>
+  </footer>
+
+  <!-- Modal para cadastro rápido de gênero (sem sair do formulário de filme) -->
+  <div id="modal-genero" class="modal" style="display: none;">
+    <div class="modal__conteudo">
+      <h3>Novo Gênero</h3>
+      <input type="text" id="modal-genero-nome" placeholder="Nome do gênero" class="filtros__campo">
+      <div class="modal__acoes">
+        <button class="botao botao--primario" id="modal-genero-salvar">Salvar</button>
+        <button class="botao botao--secundario" id="modal-genero-cancelar">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificação (sucesso/erro), controlado via JS -->
+  <div id="toast" class="toast" style="display: none;"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
